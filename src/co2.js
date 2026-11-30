@@ -76,19 +76,19 @@ export class CO2 {
     }
 
     // Seleciona as emissões dos países e do período escolhido para o gráfico de linhas.
-    async getLineData(countries, startYear, endYear,
+    async getLineData(countryCodes, startYear, endYear,
                       indicator = 'co2') {
 
         if (!['co2', 'co2_per_capita'].includes(indicator)) {
             throw new Error('Indicador inválido.');
         }
 
-        if (countries.length === 0) {
+        if (countryCodes.length === 0) {
             return [];
         }
 
-        const selected = countries.map(
-            country => `'${country.replace(/'/g, "''")}'`
+        const selected = countryCodes.map(
+            iso => `'${iso.replace(/'/g, "''")}'`
         ).join(', ');
 
         return await this.query(`
@@ -98,7 +98,7 @@ export class CO2 {
                 year,
                 ${indicator} AS value
             FROM emissoes_tratadas
-            WHERE country IN (${selected})
+            WHERE iso_code IN (${selected})
                 AND year BETWEEN ${Number(startYear)}
                              AND ${Number(endYear)}
             ORDER BY country, year;
@@ -120,7 +120,7 @@ export class CO2 {
             FROM emissoes_tratadas
             WHERE year = ${Number(year)}
                 AND ${indicator} IS NOT NULL
-            ORDER BY value DESC
+            ORDER BY value DESC, country, iso_code
             LIMIT ${Number(limit)};
         `);
     }
@@ -145,7 +145,7 @@ export class CO2 {
         `);
     }
 
-    // Relaciona as emissões com o PIB ou a população para o gráfico de dispersão.
+    // Os eixos logarítmicos exigem valores positivos nos dois atributos.
     async getScatterData(year, attribute = 'gdp',
                          indicator = 'co2') {
 
@@ -165,8 +165,8 @@ export class CO2 {
                 ${indicator} AS y
             FROM emissoes_tratadas
             WHERE year = ${Number(year)}
-                AND ${attribute} IS NOT NULL
-                AND ${indicator} IS NOT NULL
+                AND ${attribute} > 0
+                AND ${indicator} > 0
             ORDER BY country;
         `);
     }

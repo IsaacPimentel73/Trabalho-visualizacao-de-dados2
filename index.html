@@ -1,23 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emissões de CO2</title>
+    <meta name="theme-color" content="#103831">
+    <title>Atlas de emissões de CO₂</title>
 </head>
 <body>
-    <h1>Visualização de Emissões de CO2 entre Brasil, China e EUA</h1>
+    <a class="skip-link" href="#exploracao">Ir para a exploração</a>
+    <header class="site-header">
+        <div class="frame hero">
+            <div>
+                <h1>Atlas de emissões de CO₂</h1>
+                <p>Compare países, acompanhe suas trajetórias e explore a relação das emissões com a economia e a população.</p>
+            </div>
+            <a href="#dados">Fonte e limites dos dados <span aria-hidden="true">↓</span></a>
+        </div>
+    </header>
+    <main class="frame workspace" id="exploracao">
+        <aside class="filters" aria-labelledby="filter-title">
+            <div class="filter-header">
+                <h2 id="filter-title">Filtros</h2>
+                <button id="reset" class="text-button" type="button" disabled>Restaurar</button>
+            </div>
+            <fieldset id="controls" disabled>
+                <legend class="sr-only">Controles da análise</legend>
+                <div class="filter">
+                    <label for="indicator">Indicador de emissões</label>
+                    <select id="indicator">
+                        <option value="co2">Total (Mt)</option>
+                        <option value="co2_per_capita">Por habitante (t/hab.)</option>
+                    </select>
+                </div>
+                <div class="filter">
+                    <label for="start-year">Período da série</label>
+                    <div class="fields-pair">
+                        <select id="start-year" aria-label="Ano inicial"></select>
+                        <span aria-hidden="true">–</span>
+                        <select id="end-year" aria-label="Ano final"></select>
+                    </div>
+                </div>
+                <div class="filter">
+                    <label for="year">Ano de referência</label>
+                    <div class="year-control">
+                        <button id="previous-year" type="button" aria-label="Ano anterior">‹</button>
+                        <select id="year"></select>
+                        <button id="next-year" type="button" aria-label="Ano seguinte">›</button>
+                    </div>
+                    <p class="hint">Define o ano do ranking e da dispersão.</p>
+                </div>
+                <div class="filter">
+                    <label for="attribute">Variável da dispersão</label>
+                    <select id="attribute">
+                        <option value="gdp">PIB</option>
+                        <option value="population">População</option>
+                    </select>
+                </div>
+                <div class="filter country-filter">
+                    <label for="country">Países em comparação <span id="selection-count"></span></label>
+                    <select id="country"></select>
+                    <ul id="country-list" class="country-list" aria-label="Países selecionados"></ul>
+                    <button id="clear" class="text-button" type="button">Limpar países</button>
+                    <p class="hint">Selecione até cinco países. Nos gráficos, navegue com as setas e selecione com Enter.</p>
+                </div>
+            </fieldset>
+        </aside>
 
-    <svg id="lineChart" width="1000" height="450"></svg>
-
-    <h1>Ranking de emissões por país</h1>
-
-    <svg id="barChart" width="1000" height="450"></svg>
-
-    <h1>Relação entre economia e emissões</h1>
-
-    <svg id="scatterChart" width="1000" height="450"></svg>
-
+        <div class="analysis" id="analysis" aria-busy="true">
+            <p id="context" class="context" hidden></p>
+            <p id="status" class="status" role="status">Carregando os dados de emissões…</p>
+            <div id="charts" class="charts" hidden>
+                <section class="card line-card" aria-labelledby="line-title">
+                    <h2 id="line-title">Evolução das emissões</h2>
+                    <p class="chart-hint">Compare trajetórias. Clique na área do gráfico para mudar o ano de referência.</p>
+                    <svg id="lineChart" role="img" aria-labelledby="line-title"></svg>
+                    <p id="line-note" class="chart-note"></p>
+                </section>
+                <section class="card" aria-labelledby="bar-title">
+                    <h2 id="bar-title">Ranking de emissões</h2>
+                    <p class="chart-hint">Até dez países por ano. Selecione uma barra para comparar.</p>
+                    <svg id="barChart" role="group" aria-labelledby="bar-title"></svg>
+                    <p id="bar-note" class="chart-note"></p>
+                </section>
+                <section class="card" aria-labelledby="scatter-title">
+                    <h2 id="scatter-title">Emissões e contexto</h2>
+                    <p class="chart-hint">Cada ponto representa um país. Ambos os eixos são logarítmicos.</p>
+                    <svg id="scatterChart" role="group" aria-labelledby="scatter-title"></svg>
+                    <p id="scatter-note" class="chart-note"></p>
+                </section>
+            </div>
+            <section class="data-note" id="dados" aria-labelledby="data-title">
+                <h2 id="data-title">Fonte e limites dos dados</h2>
+                <p>O painel utiliza um <a href="./emissoes_co2.csv" download>recorte em CSV</a> do <a href="https://github.com/owid/co2-data">Our World in Data</a>, com observações por país e ano. As emissões representam CO₂ territorial de combustíveis fósseis e processos industriais. A base inclui somente entidades com código ISO de três caracteres nesta análise.</p>
+                <p>A cobertura varia por país, ano e variável. Lacunas interrompem as séries, e o ranking considera os valores disponíveis. A dispersão exige valores positivos nos dois eixos. Associação visual entre variáveis por si só não estabelece causalidade.</p>
+            </section>
+        </div>
+    </main>
     <script type="module" src="./src/main.js"></script>
 </body>
 </html>
